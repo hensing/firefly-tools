@@ -68,9 +68,9 @@ WISE_REFUND_RULE = {
 # Cafe Portland", "Tst* Tatte Bakery"): strip everything up to the "*" before the
 # counterparty rules look at the name. Not PayPal: its charges are transfers.
 PROCESSOR_PREFIXES = ["sq *", "sq*", "tst *", "tst*", "zettle *", "zettle*", "fh *", "fh*",
-                      "dd *", "dd*", "fs *", "fs*"]
+                      "dd *", "dd*", "fs *", "fs*", "spo *", "spo*"]
 PREFIX_RULE = {
-    "title": "Strip payment processor prefix (Square, Toast, Zettle, FareHarbor, DoorDash, FastSpring)",
+    "title": "Strip payment processor prefix (Square, Toast, Zettle, FareHarbor, DoorDash, FastSpring, SpotOn)",
     "triggers": [{"type": "destination_account_starts", "value": p} for p in PROCESSOR_PREFIXES],
     "actions": [{"type": "set_destination_account",
                  # no trim() in Firefly's expressions: skip one space after the "*" by hand

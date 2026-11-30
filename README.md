@@ -124,7 +124,7 @@ A row gets strict rules (all triggers must hold, one rule per pattern, booking t
 when it has a condition, a description pattern, or a pattern that also matches one of your
 own asset accounts. Four fixed rules come first: keep the bank's counterparty name of DKB
 card payments in the notes, take the merchant from Wise descriptions (payments and refunds),
-and strip payment processor prefixes (`SQ *`, `TST*`, `Zettle *`, …).
+and strip payment processor prefixes (`SQ *`, `TST*`, `Zettle *`, `SPO*`, …).
 
 `python ff_rules.py cleanup [--days N]` lists the empty expense/revenue accounts created in
 the last N days (default 14) and empty categories; `--execute` deletes them.
