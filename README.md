@@ -384,6 +384,23 @@ emptied account.
 START END`) plus throwaway bookings on a cash account. A push to `main` builds the image;
 the server picks up the new digest.
 
+**Update the Data Importer**: read the changelog first and update by hand, not by automerge.
+Importer releases can change what a booking looks like. Data Importer 2.3.6 did both of these:
+- It imported every Enable Banking withdrawal as a deposit
+  ([#13327](https://github.com/firefly-iii/firefly-iii/issues/13327), fixed in 2.3.7).
+- It changed the external IDs from `<bank id>` to `<64-hex hash per account>-<bank id>`.
+  Duplicates are recognised by that ID (`cell`) or by a content hash that includes it
+  (`classic`), so the whole date range was imported a second time.
+
+If a release changes the IDs, rewrite the stored IDs in the date range before its first run.
+Take the new prefix per account from one test booking, then PUT `external_id` (all splits,
+`apply_rules: false`). Keep in mind:
+- Firefly's duplicate check also matches **deleted** bookings. Deleting a wrong import and
+  running again will not bring back bookings that were only in the deleted set; create those
+  by hand.
+- The other way round, a deleted copy keeps blocking that booking on later runs, which is
+  useful for `classic` configs.
+
 **Restore the DKB clearing block** (mail "placeholder lost the IBAN"):
 ```sql
 UPDATE accounts SET iban = 'DE96120300009005290904' WHERE name = 'DKB card clearing 2' AND deleted_at IS NULL;
