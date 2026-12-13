@@ -401,6 +401,13 @@ Take the new prefix per account from one test booking, then PUT `external_id` (a
 - The other way round, a deleted copy keeps blocking that booking on later runs, which is
   useful for `classic` configs.
 
+The IDs must stay stable for this to work. All our banks send their own IDs: DKB a timestamp
+(`2026-12-09-00.12.14.197573`), PayPal its transaction ID, Wise `<profile>.CARD-…` and similar.
+For banks without their own IDs, Enable Banking builds one from the booking date and the
+position within the day. Such an ID changes when the bank corrects a booking afterwards, and
+the booking is then imported again. If a bank starts sending hash-like or date-plus-position
+IDs, add a duplicate check (amount, account, a few days, counterparty) before trusting `cell`.
+
 **Restore the DKB clearing block** (mail "placeholder lost the IBAN"):
 ```sql
 UPDATE accounts SET iban = 'DE96120300009005290904' WHERE name = 'DKB card clearing 2' AND deleted_at IS NULL;
