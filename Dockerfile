@@ -1,6 +1,6 @@
 # Firefly III helper scripts (standard library only) on a plain Python image.
 # The base image is pinned by tag and digest; Dependabot moves both.
-FROM python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+FROM python:3.15.2-alpine@sha256:5958ff510401d845cd39ae2c4a56503425026b4a9b344d86df5454918adbee79
 
 # the two CSV import scripts are bash and upload with curl; pip goes: the
 # scripts are standard library only, and its vendored packages (msgpack, ...)
