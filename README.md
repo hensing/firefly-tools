@@ -333,6 +333,9 @@ your own importer config, mount it over `/app/import_config_AMEX.json`.
    - Post-process checks on every run that exactly those two hold it. It clears the other
      shared IBANs (`SHARED_IBANS`) from any merchant account and mails what it did.
    - Card refunds match the placeholder, so post-process gives them their merchant.
+   - PayPal's IBAN (LU89…) sits on the *Paypal* asset account on purpose (`OWN_IBANS`): a
+     Giro debit from PayPal (funding a PayPal payment) then becomes a transfer Giro → Paypal
+     instead of an expense to a new "PayPal Europe" merchant, which would count it twice.
 5. **The bank's own name is kept.** Firefly drops the counterparty name the bank sent when it
    matches by IBAN. The importer's job files still have it, so the wrapper copies them out
    and post-process writes them into the notes.

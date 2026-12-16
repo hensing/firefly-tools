@@ -16,7 +16,7 @@ rule cannot set and never touches the classification:
   - Wise: the two legs of a currency conversion become one transfer, and a top-up that
     an own account already shows as a transfer is dropped
   - shared IBANs (DKB card clearing, PayPal, card acquirers) cleared from any
-    merchant account that picked one up
+    merchant account that picked one up; PayPal's stays on the Paypal asset account
   - empty accounts the importer left behind (raw bank name, booking moved by a
     counterparty rule) deleted
   - warnings by mail: bookings it could not handle, uncategorised bookings,
@@ -77,6 +77,10 @@ SHARED_IBANS = {
     "DE86300500000001052141",  # card acquirer (cafe, deli, bar)
     "DE89500500000959567017",  # card acquirer (Spain)
 }
+# Own (asset) accounts that hold a shared IBAN on purpose: Firefly then books a bank
+# debit from that IBAN as a transfer (Giro -> Paypal funding a PayPal payment), instead
+# of creating a merchant for it. Checked like the placeholders.
+OWN_IBANS = {"LU89751000135104200E": "Paypal"}
 COUNTERPARTY_GROUP = "Managed: Counterparties"   # rules that map bank names to accounts
 EMPTY_DAYS = 14   # empty accounts created within this many days are deleted (importer leftovers)
 FUNDING_DAYS = 5   # a PayPal payment and the card charge behind it
@@ -714,9 +718,16 @@ def shared_ibans(execute):
             warn += [f"{n}: placeholder lost the IBAN {iban} (Firefly clears it on every "
                      "container start; the import wrapper restores it, check its log)"
                      for n in sorted(CLEARING - {a["attributes"]["name"] for a in holders})]
+        own = OWN_IBANS.get(iban)
+        if own and not any(a["attributes"]["name"] == own and a["attributes"]["type"] == "asset"
+                           for a in holders):
+            warn.append(f"{own}: lost the IBAN {iban} (set it again, else bank debits from it "
+                        "land on a new merchant instead of a transfer)")
         for a in holders:
             name, kind = a["attributes"]["name"], a["attributes"]["type"]
             if iban == CLEARING_IBAN and name in CLEARING:
+                continue
+            if name == own and kind == "asset":
                 continue
             if kind in ("expense", "revenue") and execute:
                 api("PUT", f"accounts/{a['id']}", {"iban": ""})
